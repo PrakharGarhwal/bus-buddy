@@ -30,8 +30,8 @@ export default function Home() {
 
   return (
     <>
-      <section className="panel">
-        <h2>Find a bus</h2>
+      <section className="pass">
+        <div className="pass-head"><span>Boarding pass</span><span className="mono">{date}</span></div>
         <div className="grid">
           <label>Going to
             <select value={dest} onChange={(e) => setDest(e.target.value)}>
@@ -49,6 +49,7 @@ export default function Home() {
             <input value={user.regNo} onChange={(e) => edit('regNo', e.target.value)} placeholder="e.g. 12408477" />
           </label>
         </div>
+        {!ready && <p className="hint">Fill in your name and registration number to unlock booking.</p>}
       </section>
 
       {msg && <p className={msg.bad ? 'error' : 'success'} role="alert">{msg.text}</p>}
@@ -67,36 +68,39 @@ export default function Home() {
       )}
 
       {routes.map((r) => (
-        <section className="panel" key={r.id}>
-          <h2>{r.name}</h2>
-          <p className="stops">{r.stops.join('  >  ')} <span className="muted">({r.minutes} min)</span></p>
-          <div className="scroll">
-            <table>
-              <thead><tr><th>Departs</th><th>Status</th><th>Seats left</th><th>Seats</th><th></th></tr></thead>
-              <tbody>
-                {data.trips.filter((t) => t.routeId === r.id).map((t) => {
-                  const s = statusOf(t.notice);
-                  const off = t.departed || t.notice?.type === 'cancelled' || t.seatsLeft === 0 || !ready;
-                  return (
-                    <tr key={t.id}>
-                      <td><strong>{t.time}</strong></td>
-                      <td><span className={`chip ${s.cls}`}>{t.departed ? 'Departed' : s.label}</span></td>
-                      <td>{t.seatsLeft} / {t.capacity}</td>
-                      <td>
-                        <select aria-label="Number of seats" value={seats[t.id] || 1} onChange={(e) => setSeats({ ...seats, [t.id]: e.target.value })}>
-                          {[1, 2, 3, 4].filter((n) => n <= Math.max(t.seatsLeft, 1)).map((n) => <option key={n}>{n}</option>)}
-                        </select>
-                      </td>
-                      <td><button className="btn" disabled={off} onClick={() => book(t)}>Book</button></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        <section className="ticket" key={r.id}>
+          <div className="ticket-head">
+            <div><span className="kicker">Hostel to</span><h2>{r.name.replace('Hostel to ', '')}</h2></div>
+            <span className="dur mono">{r.minutes} min</span>
+          </div>
+          <ol className="line">
+            {r.stops.map((s) => <li key={s}><i /><span>{s}</span></li>)}
+          </ol>
+          <div className="trips">
+            {data.trips.filter((t) => t.routeId === r.id).map((t) => {
+              const s = statusOf(t.notice);
+              const off = t.departed || t.notice?.type === 'cancelled' || t.seatsLeft === 0 || !ready;
+              const pct = Math.round((t.seatsLeft / t.capacity) * 100);
+              return (
+                <div className={`trip${t.departed ? ' gone' : ''}`} key={t.id}>
+                  <div className="time mono">{t.time}</div>
+                  <span className={`chip ${s.cls}`}>{t.departed ? 'Departed' : s.label}</span>
+                  <div className="seats">
+                    <div className="seatbar"><div style={{ width: `${pct}%` }} /></div>
+                    <small>{t.seatsLeft} of {t.capacity} seats left</small>
+                  </div>
+                  <div className="act">
+                    <select aria-label="Number of seats" value={seats[t.id] || 1} onChange={(e) => setSeats({ ...seats, [t.id]: e.target.value })}>
+                      {[1, 2, 3, 4].filter((n) => n <= Math.max(t.seatsLeft, 1)).map((n) => <option key={n}>{n}</option>)}
+                    </select>
+                    <button className="btn" disabled={off} onClick={() => book(t)}>Book</button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
       ))}
-      {!ready && <p className="muted">Enter your name and registration number to enable booking.</p>}
     </>
   );
 }

@@ -25,8 +25,8 @@ export default function Bookings() {
 
   return (
     <>
-      <section className="panel">
-        <h2>My bookings</h2>
+      <section className="pass">
+        <div className="pass-head"><span>My bookings</span></div>
         <form className="inline" onSubmit={submit}>
           <input aria-label="Registration number" value={user.regNo} onChange={(e) => setUser({ ...user, regNo: e.target.value })} placeholder="Registration number" />
           <button className="btn">Show bookings</button>
@@ -39,13 +39,14 @@ export default function Bookings() {
       {list?.map((b) => {
         const s = b.status === 'cancelled' ? { label: 'You cancelled', cls: 'bad' } : statusOf(b.notice);
         return (
-          <section className="panel booking" key={b.id}>
-            <div>
-              <h3>{b.route}</h3>
-              <p>{b.date} at {b.time}. {b.seats} seat(s).</p>
+          <section className={`ticket stub${b.status === 'cancelled' ? ' void' : ''}`} key={b.id}>
+            <div className="stub-main">
+              <span className="kicker mono">{b.date}</span>
+              <h3>{b.route.replace('Hostel to ', 'To ')}</h3>
+              <p><span className="time mono">{b.time}</span> <span className="muted">{b.seats} seat(s)</span></p>
               {b.status === 'booked' && b.notice && <p className="warnText">{b.notice.type === 'cancelled' ? 'This trip has been cancelled.' : `This trip is delayed by ${b.notice.minutes} minutes.`} {b.notice.message}</p>}
             </div>
-            <div className="right">
+            <div className="stub-side">
               <span className={`chip ${s.cls}`}>{s.label}</span>
               {b.status === 'booked' && !b.departed && <button className="btn ghost" onClick={() => cancel(b)}>Cancel</button>}
             </div>
